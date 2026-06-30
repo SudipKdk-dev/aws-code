@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Note App</title>
+    <style>
+        /* --- CSS Styling --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            padding: 2rem;
+            margin: 0;
+        }
+        .app-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        h1 {
+            margin-top: 0;
+            color: #333;
+            text-align: center;
+        }
+        textarea {
+            width: 100%;
+            height: 80px;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            resize: vertical;
+            margin-bottom: 10px;
+            font-family: inherit;
+        }
+        button.add-btn {
+            width: 100%;
+            padding: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        button.add-btn:hover {
+            background-color: #218838;
+        }
+        .notes-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .note {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 5px solid #ffc107;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            word-break: break-word;
+        }
+        .note-content {
+            flex-grow: 1;
+            white-space: pre-wrap; /* Preserves line breaks */
+        }
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 15px;
+        }
+        .delete-btn:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h1>Notes App</h1>
+    <textarea id="noteInput" placeholder="Write a note here..."></textarea>
+    <button class="add-btn" id="addBtn">Add Note</button>
+    <div class="notes-list" id="notesList"></div>
+</div>
+
+<script>
+    // --- JavaScript Logic ---
+    const noteInput = document.getElementById('noteInput');
+    const addBtn = document.getElementById('addBtn');
+    const notesList = document.getElementById('notesList');
+
+    // Load existing notes from localStorage (or default to empty array)
+    let notes = JSON.parse(localStorage.getItem('notes')) || [];
+
+    // Function to render the notes onto the screen
+    function renderNotes() {
+        notesList.innerHTML = ''; // Clear current list
+
+        notes.forEach((note, index) => {
+            const noteEl = document.createElement('div');
+            noteEl.className = 'note';
+
+            const textSpan = document.createElement('div');
+            textSpan.className = 'note-content';
+            textSpan.textContent = note;
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.textContent = 'Delete';
+            // Bind the delete action to the current note's index
+            deleteBtn.onclick = () => deleteNote(index);
+
+            noteEl.appendChild(textSpan);
+            noteEl.appendChild(deleteBtn);
+            notesList.appendChild(noteEl);
+        });
+    }
+
+    // Function to add a new note
+    function addNote() {
+        const text = noteInput.value.trim();
+        if (text) {
+            notes.push(text);
+            localStorage.setItem('notes', JSON.stringify(notes)); // Save to storage
+            noteInput.value = ''; // Clear input field
+            renderNotes();
+        } else {
+            alert('Please enter a note before adding!');
+        }
+    }
+
+    // Function to delete a note
+    function deleteNote(index) {
+        notes.splice(index, 1);
+        localStorage.setItem('notes', JSON.stringify(notes)); // Update storage
+        renderNotes();
+    }
+
+    // Event Listeners
+    addBtn.addEventListener('click', addNote);
+
+    // Allow pressing "Enter" to submit a note (Shift+Enter for a new line)
+    noteInput.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            addNote();
+        }
+    });
+
+    // Initial render when page loads
+    renderNotes();
+</script>
+
+</body>
+</html>

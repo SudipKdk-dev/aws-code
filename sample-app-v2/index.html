@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Kitty Note Nook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ffb7c5;--pink2:#ffdce5;--cream:#fffaf0;--text:#5d4037;--red:#ff8a80}
+*{box-sizing:border-box}body{margin:0;font-family:"Varela Round",sans-serif;background:linear-gradient(#fffafc,#fff3f8,#fffaf0);display:flex;justify-content:center;align-items:center;min-height:100vh;color:var(--text)}
+.app{width:min(92%,480px);background:#ffffffee;border:3px solid var(--pink2);border-radius:24px;padding:24px;box-shadow:0 12px 30px rgba(255,183,197,.35)}
+h1{text-align:center;margin:0 0 18px;text-shadow:2px 2px var(--pink2)}
+textarea{width:100%;height:100px;border:2px solid var(--pink2);border-radius:16px;padding:12px;font:inherit;resize:none;background:#fff7fa}
+textarea:focus{outline:none;border-color:var(--pink);box-shadow:0 0 10px rgba(255,183,197,.4)}
+button{width:100%;margin-top:12px;padding:12px;border:none;border-radius:14px;background:var(--pink);color:#fff;font:700 16px inherit;cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-2px)}
+.notes{margin-top:20px;display:flex;flex-direction:column;gap:12px;max-height:320px;overflow:auto}
+.note{background:#fff5f8;border:2px solid #f8bbd0;border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:flex-start;animation:pop .25s}
+.note div{white-space:pre-wrap;word-break:break-word;flex:1;padding-right:10px}
+.del{background:var(--red);width:auto;padding:8px 10px}
+.empty{text-align:center;opacity:.7;padding:18px}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>🐱 Kitty Note Nook ✨</h1>
+<textarea id="noteInput" placeholder="Paws for a thought..."></textarea>
+<button id="addBtn">Add Note 🐾</button>
+<div id="notesList" class="notes"></div>
+</div>
+<script>
+const input=document.getElementById("noteInput");
+const add=document.getElementById("addBtn");
+const list=document.getElementById("notesList");
+let notes=JSON.parse(localStorage.getItem("kittyNotes")||"[]");
+function save(){localStorage.setItem("kittyNotes",JSON.stringify(notes))}
+function render(){
+ list.innerHTML="";
+ if(!notes.length){list.innerHTML='<div class="empty">🌸 No notes yet!</div>';return;}
+ notes.forEach((n,i)=>{
+   const card=document.createElement("div");card.className="note";
+   const txt=document.createElement("div");txt.textContent=n;
+   const del=document.createElement("button");del.className="del";del.textContent="✕";
+   del.onclick=()=>{if(confirm("Delete this note?")){notes.splice(i,1);save();render();}};
+   card.append(txt,del);list.appendChild(card);
+ });
+}
+function addNote(){
+ const t=input.value.trim();
+ if(!t){alert("🐾 Please write a note first!");return;}
+ notes.push(t);save();input.value="";render();
+}
+add.onclick=addNote;
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();addNote();}
+});
+render();
+</script>
+</body>
+</html>
